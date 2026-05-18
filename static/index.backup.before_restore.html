@@ -1,0 +1,1265 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A????? ? iFinD???</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0a0c10;
+  --bg2:       #10131a;
+  --bg3:       #181c27;
+  --border:    #1e2538;
+  --border2:   #2a3050;
+  --accent:    #c8a96e;
+  --accent2:   #e8c87e;
+  --red:       #e05555;
+  --green:     #4caf7d;
+  --blue:      #5b8af0;
+  --dim:       #4a5270;
+  --text:      #d0d6e8;
+  --text2:     #8892aa;
+  --text3:     #5a6280;
+  --serif:     'Noto Serif SC', serif;
+  --mono:      'JetBrains Mono', monospace;
+  --sans:      'Noto Sans SC', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 鈹€鈹€ Background texture 鈹€鈹€ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(200,169,110,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(91,138,240,0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 鈹€鈹€ Layout 鈹€鈹€ */
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  grid-template-rows: 60px 1fr;
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* 鈹€鈹€ Header 鈹€鈹€ */
+header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,12,16,0.95);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.logo span {
+  color: var(--text2);
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 400;
+  margin-left: 10px;
+  letter-spacing: 0.1em;
+}
+
+.header-status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+  animation: pulse 2s infinite;
+}
+.dot.online { background: var(--green); }
+.dot.running { background: var(--accent); animation: blink 0.8s infinite; }
+.dot.error   { background: var(--red); animation: none; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* 鈹€鈹€ Sidebar 鈹€鈹€ */
+.sidebar {
+  grid-row: 2;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--bg);
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+/* 鈹€鈹€ Form controls 鈹€鈹€ */
+label {
+  display: block;
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 5px;
+  font-family: var(--mono);
+  letter-spacing: 0.05em;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus {
+  border-color: var(--accent);
+}
+.form-group { margin-bottom: 12px; }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* 鈹€鈹€ Sectors 鈹€鈹€ */
+.sectors-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sector-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text2);
+  font-family: var(--mono);
+  user-select: none;
+}
+.sector-tag.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(200,169,110,0.07);
+}
+.sector-tag:hover { border-color: var(--dim); }
+
+/* 鈹€鈹€ Buttons 鈹€鈹€ */
+.btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  transition: all 0.2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #0a0c10;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { background: var(--dim); cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px;
+}
+.btn-secondary:hover { border-color: var(--dim); color: var(--text); }
+
+/* 鈹€鈹€ Main panel 鈹€鈹€ */
+.main {
+  grid-row: 2;
+  overflow-y: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* 鈹€鈹€ Progress log 鈹€鈹€ */
+.log-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.log-box::-webkit-scrollbar { width: 3px; }
+.log-box::-webkit-scrollbar-thumb { background: var(--border2); }
+.log-line {
+  line-height: 1.7;
+  color: var(--text3);
+  animation: fadein 0.3s ease;
+}
+.log-line .ts { color: var(--dim); margin-right: 8px; }
+.log-line.info  .ts { color: var(--blue); }
+.log-line.error { color: var(--red); }
+.log-line.done  { color: var(--green); }
+@keyframes fadein { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+
+/* 鈹€鈹€ Results header 鈹€鈹€ */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.results-title {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.results-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* 鈹€鈹€ Score bar 鈹€鈹€ */
+.score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.score-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+/* 鈹€鈹€ Cards 鈹€鈹€ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.15s;
+  animation: cardIn 0.4s ease both;
+}
+.card:hover {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+}
+@keyframes cardIn {
+  from { opacity:0; transform: translateY(12px); }
+  to   { opacity:1; transform: none; }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.card-rank {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  min-width: 20px;
+}
+.card-code {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.card-name {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+.card-score {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.card-score small {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 400;
+}
+
+.card-body { padding: 14px 16px; }
+.card-section { margin-bottom: 12px; }
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.metric {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.metric-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.metric-value {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.metric-value.positive { color: var(--green); }
+.metric-value.negative { color: var(--red); }
+.metric-value.accent   { color: var(--accent); }
+
+.score-rows { display: flex; flex-direction: column; gap: 5px; }
+.score-row {
+  display: grid;
+  grid-template-columns: 55px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+}
+.score-row .bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.score-row .fill {
+  height: 100%;
+  border-radius: 2px;
+}
+.fill-f { background: var(--accent); }
+.fill-v { background: var(--blue); }
+.fill-t { background: var(--green); }
+.fill-i { background: #a06eee; }
+
+.card-footer {
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.phase-2 { background: rgba(76,175,125,0.12); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+.phase-3 { background: rgba(91,138,240,0.12); color: var(--blue); border: 1px solid rgba(91,138,240,0.3); }
+.phase-1 { background: rgba(200,169,110,0.1); color: var(--accent); border: 1px solid rgba(200,169,110,0.25); }
+.phase-8 { background: rgba(160,110,238,0.1); color: #a06eee; border: 1px solid rgba(160,110,238,0.25); }
+.phase-4 { background: rgba(74,82,112,0.2); color: var(--dim); border: 1px solid var(--border2); }
+.phase-0 { background: rgba(74,82,112,0.1); color: var(--text3); border: 1px solid var(--border); }
+
+.divergence-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--green);
+  border: 1px solid rgba(76,175,125,0.3);
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(76,175,125,0.07);
+}
+
+.position-info {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  text-align: right;
+  line-height: 1.8;
+}
+.position-info b { color: var(--text2); }
+
+/* 鈹€鈹€ Empty state 鈹€鈹€ */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: var(--text3);
+  font-family: var(--mono);
+  gap: 12px;
+}
+.empty-icon { font-size: 40px; opacity: 0.3; }
+
+/* 鈹€鈹€ Task history 鈹€鈹€ */
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.task-item:hover { border-color: var(--border2); }
+.task-status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.task-status-dot.done    { background: var(--green); }
+.task-status-dot.running { background: var(--accent); animation: blink 0.8s infinite; }
+.task-status-dot.error   { background: var(--red); }
+.task-status-dot.pending { background: var(--dim); }
+.task-meta { flex: 1; color: var(--text2); }
+.task-meta small { color: var(--text3); }
+.task-count { color: var(--accent); font-weight: 700; }
+
+/* 鈹€鈹€ Tabs 鈹€鈹€ */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  gap: 0;
+}
+.tab {
+  padding: 8px 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* 鈹€鈹€ Download section 鈹€鈹€ */
+.file-list { display: flex; flex-direction: column; gap: 6px; }
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+.file-item a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 10px;
+  border: 1px solid rgba(200,169,110,0.3);
+  padding: 3px 9px;
+  border-radius: 3px;
+  transition: background 0.15s;
+}
+.file-item a:hover { background: rgba(200,169,110,0.1); }
+
+/* 鈹€鈹€ Scrollbar 鈹€鈹€ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* 鈹€鈹€ Responsive 鈹€鈹€ */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: 60px auto 1fr; }
+  .sidebar { grid-row: 2; border-right: none; border-bottom: 1px solid var(--border); }
+  .main    { grid-row: 3; }
+  .cards-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- 鈺愨晲 HEADER 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?-->
+<header>
+  <div class="logo">A????? <span>v3.0 ? iFinD???</span></div>
+  <div class="header-status">
+    <div class="dot" id="status-dot"></div>
+    <span id="status-text">???</span>
+  </div>
+</header>
+
+<!-- 鈺愨晲 SIDEBAR 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 -->
+<aside class="sidebar">
+
+  <!-- 璐﹀彿 -->
+  <div>
+    <div class="section-title">????</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <button class="btn btn-secondary" type="button" onclick="applyPreset('default')">????</button>
+      <button class="btn btn-secondary" type="button" onclick="applyPreset('cji')">??????</button>
+    </div>
+    <div class="form-group">
+      <label>iFinD ????</label>
+      <input type="text" id="username" placeholder="your_account" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>iFinD ????</label>
+      <input type="password" id="password" placeholder="鈥⑩€⑩€⑩€⑩€⑩€⑩€⑩€? autocomplete="off">
+    </div>
+  </div>
+
+  <!-- 璧涢亾 -->
+  <div>
+    <div class="section-title">???? <span style="color:var(--text3);font-size:9px;font-weight:400;">??????</span></div>
+    <div class="sectors-grid" id="sectors-grid">
+      <!-- 鍔ㄦ€佺敓鎴?-->
+    </div>
+  </div>
+
+  <!-- 鍙傛暟 -->
+  <div>
+    <div class="section-title">????</div>
+    <div class="form-group">
+      <label>???????</label>
+      <input type="number" id="account" value="1000000" min="10000" step="10000">
+    </div>
+    <div class="form-group">
+      <label>??????</label>
+      <input type="number" id="top" value="12" min="1" max="50">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>???????</label>
+        <input type="number" id="min_mv" value="20" min="0">
+      </div>
+      <div class="form-group">
+        <label>???????</label>
+        <input type="number" id="max_mv" value="3000" min="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>??PE</label>
+        <input type="number" id="max_pe" value="200" min="0">
+      </div>
+      <div class="form-group">
+        <label>????</label>
+        <input type="number" id="workers" value="5" min="1" max="10">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>????(%)</label>
+      <input type="number" id="risk_per_trade" value="1" min="0.1" max="5" step="0.1">
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+      <input type="checkbox" id="fast" style="width:auto;accent-color:var(--accent)">
+      <label for="fast" style="margin:0;cursor:pointer;">?????????+?????</label>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <button class="btn btn-primary" id="run-btn" onclick="startScreen()">????</button>
+    <button class="btn btn-secondary" onclick="refreshFiles()">??????</button>
+  </div>
+
+</aside>
+
+<!-- 鈺愨晲 MAIN 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?-->
+<main class="main">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('results')">????</div>
+    <div class="tab" onclick="switchTab('log')">????</div>
+    <div class="tab" onclick="switchTab('history')">????</div>
+    <div class="tab" onclick="switchTab('files')">????</div>
+  </div>
+
+  <!-- Results tab -->
+  <div id="tab-results">
+    <div id="results-container">
+      <div class="empty-state">
+        <div class="empty-icon">馃搳</div>
+        <div>????????????????????</div>
+        <div style="font-size:10px;color:var(--text3)">?????? 30~60 ???????? 10~15 ??</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log tab -->
+  <div id="tab-log" style="display:none;">
+    <div class="log-box" id="log-box">
+      <div class="log-line"><span class="ts">--:--:--</span>??????...</div>
+    </div>
+  </div>
+
+  <!-- History tab -->
+  <div id="tab-history" style="display:none;">
+    <div class="task-list" id="task-list">
+      <div class="empty-state"><div class="empty-icon">??</div><div>??????</div></div>
+    </div>
+  </div>
+
+  <!-- Files tab -->
+  <div id="tab-files" style="display:none;">
+    <div class="file-list" id="file-list">
+      <div class="empty-state"><div class="empty-icon">??</div><div>??????</div></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// 鈹€鈹€ Config 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+const API = window.location.origin; // same-origin
+let currentTaskId = null;
+let pollTimer     = null;
+let logOffset     = 0;
+let activeSectors = new Set();
+let currentProfile = 'default';
+
+const DEFAULT_SECTORS = [
+  "鍏夋ā鍧?,"娑插喎鏁ｇ儹","浜哄舰鏈哄櫒浜?,"鏈哄櫒瑙嗚",
+  "鍟嗕笟鑸ぉ","浣庣┖缁忔祹","鍖楁枟瀵艰埅","绗笁浠ｅ崐瀵间綋"
+];
+
+const ALL_SECTORS = [
+  "鍏夋ā鍧?,"娑插喎鏁ｇ儹","浜哄舰鏈哄櫒浜?,"鏈哄櫒瑙嗚",
+  "鍟嗕笟鑸ぉ","浣庣┖缁忔祹","鍖楁枟瀵艰埅","绗笁浠ｅ崐瀵间綋",
+  "绠楀姏","AI搴旂敤","鏂拌兘婧愭苯杞?,"鍌ㄨ兘",
+  "鍒涙柊鑽?,"鍖荤枟鍣ㄦ","鍐涘伐鐢靛瓙","娑堣垂鐢靛瓙",
+  "鍗婂浣?,"鑺墖","宸ヤ笟鑷姩鍖?,"鏅鸿兘鐢电綉",
+];
+
+// 鈹€鈹€ Init 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+document.addEventListener('DOMContentLoaded', () => {
+  localizeUI();
+  buildSectors();
+  organizePresetUI();
+  applyPreset('default');
+  checkHealth();
+  refreshFiles();
+  loadTasks();
+  setInterval(checkHealth, 30000);
+});
+
+function localizeUI() {
+  document.title = '\u0041\u80a1\u667a\u80fd\u9009\u80a1 \u00b7 iFinD\u4e13\u4e1a\u7248';
+  const logo = document.querySelector('.logo');
+  if (logo) logo.innerHTML = '\u0041\u80a1\u667a\u80fd\u9009\u80a1 <span>v3.0 \u00b7 iFinD\u4e13\u4e1a\u7248</span>';
+  const status = document.getElementById('status-text');
+  if (status && (!status.textContent || /^\?+$/.test(status.textContent))) status.textContent = '\u672a\u8fde\u63a5';
+
+  const sectionTitles = document.querySelectorAll('.sidebar .section-title');
+  if (sectionTitles[0]) sectionTitles[0].textContent = '\u8d26\u53f7\u914d\u7f6e';
+  if (sectionTitles[1]) sectionTitles[1].innerHTML = '\u76ee\u6807\u8d5b\u9053 <span style="color:var(--text3);font-size:9px;font-weight:400;">\uff08\u70b9\u51fb\u5207\u6362\uff09</span>';
+  if (sectionTitles[2]) sectionTitles[2].textContent = '\u7b5b\u9009\u53c2\u6570';
+
+  const labels = document.querySelectorAll('.sidebar label');
+  const labelTexts = [
+    'iFinD \u63a5\u53e3\u8d26\u53f7',
+    'iFinD \u63a5\u53e3\u5bc6\u7801',
+    '\u8d26\u6237\u89c4\u6a21\uff08\u5143\uff09',
+    '\u6700\u7ec8\u8f93\u51fa\u6570\u91cf',
+    '\u6700\u5c0f\u5e02\u503c\uff08\u4ebf\uff09',
+    '\u6700\u5927\u5e02\u503c\uff08\u4ebf\uff09',
+    '\u6700\u5927PE',
+    '\u5e76\u53d1\u7ebf\u7a0b',
+    '\u5355\u7b14\u98ce\u9669(%)',
+    '\u5feb\u901f\u6a21\u5f0f\uff08\u8df3\u8fc7\u5b63\u62a5+\u673a\u6784\u8be6\u60c5\uff09',
+  ];
+  labels.forEach((el, i) => { if (labelTexts[i]) el.textContent = labelTexts[i]; });
+
+  const buttons = document.querySelectorAll('.sidebar button');
+  if (buttons[0]) buttons[0].textContent = '\u5747\u8861\u6a21\u5f0f';
+  if (buttons[1]) buttons[1].textContent = '\u4e2d\u9645\u65ed\u521b\u6a21\u5f0f';
+  if (buttons[2]) buttons[2].textContent = '\u5f00\u59cb\u7b5b\u9009';
+  if (buttons[3]) buttons[3].textContent = '\u5237\u65b0\u8f93\u51fa\u6587\u4ef6';
+
+  const tabs = document.querySelectorAll('.tab');
+  const tabTexts = ['\u9009\u80a1\u7ed3\u679c', '\u8fd0\u884c\u65e5\u5fd7', '\u5386\u53f2\u4efb\u52a1', '\u8f93\u51fa\u6587\u4ef6'];
+  tabs.forEach((el, i) => { if (tabTexts[i]) el.textContent = tabTexts[i]; });
+
+  const empty = document.querySelector('#results-container .empty-state');
+  if (empty) {
+    const parts = empty.querySelectorAll('div');
+    if (parts[1]) parts[1].textContent = '\u586b\u5199\u8d26\u53f7\u5bc6\u7801\uff0c\u9009\u62e9\u8d5b\u9053\uff0c\u70b9\u51fb\u201c\u5f00\u59cb\u7b5b\u9009\u201d';
+    if (parts[2]) parts[2].textContent = '\u5168\u91cf\u7b5b\u9009\u7ea6\u9700 30~60 \u5206\u949f\uff0c\u5feb\u901f\u6a21\u5f0f\u7ea6 10~15 \u5206\u949f';
+  }
+
+  const logLine = document.querySelector('#log-box .log-line');
+  if (logLine) logLine.innerHTML = '<span class="ts">--:--:--</span>\u7b49\u5f85\u4efb\u52a1\u542f\u52a8...';
+}
+
+function organizePresetUI() {
+  const accountSection = document.querySelector('.sidebar > div');
+  const paramsSectionTitle = Array.from(document.querySelectorAll('.sidebar .section-title'))
+    .find(el => (el.textContent || '').includes('绛涢'));
+  const paramsSection = paramsSectionTitle ? paramsSectionTitle.parentElement : null;
+  const legacyPresetBar = accountSection ? accountSection.querySelector('div[style*="flex-wrap:wrap"]') : null;
+
+  if (!paramsSection || !legacyPresetBar) return;
+
+  let host = document.getElementById('preset-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'preset-host';
+    host.className = 'form-group';
+    host.innerHTML = '<label>\u7b56\u7565\u6a21\u5f0f</label>' +
+      '<div id="preset-hint" style="margin-top:6px;font-size:10px;color:var(--text3)"></div>';
+    paramsSection.insertBefore(host, paramsSection.children[1] || null);
+  }
+
+  const hint = host.querySelector('#preset-hint');
+  host.insertBefore(legacyPresetBar, hint);
+
+  const buttons = legacyPresetBar.querySelectorAll('button');
+  if (buttons[0]) buttons[0].id = 'preset-default-btn';
+  if (buttons[1]) buttons[1].id = 'preset-cji-btn';
+}
+
+function updatePresetUI(profile) {
+  const defaultBtn = document.getElementById('preset-default-btn');
+  const cjiBtn = document.getElementById('preset-cji-btn');
+  const hint = document.getElementById('preset-hint');
+
+  if (defaultBtn) defaultBtn.classList.toggle('btn-primary', profile !== 'cji');
+  if (defaultBtn) defaultBtn.classList.toggle('btn-secondary', profile === 'cji');
+  if (cjiBtn) cjiBtn.classList.toggle('btn-primary', profile === 'cji');
+  if (cjiBtn) cjiBtn.classList.toggle('btn-secondary', profile !== 'cji');
+
+  if (hint) {
+    hint.textContent = profile === 'cji'
+      ? '\u5f53\u524d\uff1a\u4e2d\u9645\u65ed\u521b\u6a21\u5f0f\uff0c\u66f4\u9002\u5408\u5149\u6a21\u5757\u3001\u4e1a\u7ee9\u767d\u9a6c\u548c\u4e2d\u671f\u518d\u542f\u52a8\u6837\u5f0f'
+      : '\u5f53\u524d\uff1a\u5747\u8861\u8fd0\u884c\u6a21\u5f0f\uff0c\u9002\u5408\u65e5\u5e38\u8d5b\u9053\u7b5b\u9009\u548c\u7efc\u5408\u5019\u9009\u6c60';
+  }
+}
+
+function buildSectors() {
+  const grid = document.getElementById('sectors-grid');
+  grid.innerHTML = '';
+  ALL_SECTORS.forEach(s => {
+    const isDefault = DEFAULT_SECTORS.includes(s);
+    if (isDefault) activeSectors.add(s);
+    const tag = document.createElement('div');
+    tag.className = 'sector-tag' + (isDefault ? ' active' : '');
+    tag.textContent = s;
+    tag.onclick = () => toggleSector(s, tag);
+    grid.appendChild(tag);
+  });
+}
+
+function setActiveSectors(sectors) {
+  activeSectors = new Set(sectors || []);
+  document.querySelectorAll('#sectors-grid .sector-tag').forEach(tag => {
+    tag.classList.toggle('active', activeSectors.has(tag.textContent));
+  });
+}
+function applyPreset(profile) {
+  currentProfile = profile || 'default';
+  if (profile === 'cji') {
+    setActiveSectors(['鍏夋ā鍧?]);
+    document.getElementById('account').value = 1000000;
+    document.getElementById('top').value = 20;
+    document.getElementById('min_mv').value = 50;
+    document.getElementById('max_mv').value = 3000;
+    document.getElementById('max_pe').value = 180;
+    document.getElementById('workers').value = 3;
+    document.getElementById('risk_per_trade').value = 1;
+    document.getElementById('fast').checked = false;
+    updatePresetUI('cji');
+    addLog('info', '宸插垏鎹㈠埌涓檯鏃垱妯″紡');
+    return;
+  }
+  setActiveSectors(DEFAULT_SECTORS);
+  document.getElementById('account').value = 1000000;
+  document.getElementById('top').value = 12;
+  document.getElementById('min_mv').value = 20;
+  document.getElementById('max_mv').value = 3000;
+  document.getElementById('max_pe').value = 200;
+  document.getElementById('workers').value = 5;
+  document.getElementById('risk_per_trade').value = 1;
+  document.getElementById('fast').checked = false;
+  updatePresetUI('default');
+}
+
+function toggleSector(name, el) {
+  if (activeSectors.has(name)) {
+    activeSectors.delete(name);
+    el.classList.remove('active');
+  } else {
+    activeSectors.add(name);
+    el.classList.add('active');
+  }
+}
+
+// 鈹€鈹€ Health check 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+async function checkHealth() {
+  try {
+    const r = await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(5000) });
+    const dot = document.getElementById('status-dot');
+    const text = document.getElementById('status-text');
+    if (r.ok) {
+      dot.className = 'dot online';
+      text.textContent = '\u0041\u0050\u0049\u5728\u7ebf';
+    } else {
+      throw new Error('health check failed');
+    }
+  } catch {
+    document.getElementById('status-dot').className = 'dot error';
+    document.getElementById('status-text').textContent = '\u65e0\u6cd5\u8fde\u63a5\u0041\u0050\u0049';
+  }
+}
+// 鈹€鈹€ Tab switching 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+function switchTab(name) {
+  ['results','log','history','files'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['results','log','history','files'][i] === name);
+  });
+  if (name === 'history') loadTasks();
+  if (name === 'files') refreshFiles();
+}
+
+// 鈹€鈹€ Start screening 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+async function startScreen() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  if (!username || !password) { alert('\u8bf7\u586b\u5199iFinD\u8d26\u53f7\u548c\u5bc6\u7801'); return; }
+
+  const sectors = activeSectors.size ? [...activeSectors] : null;
+  const body = {
+    username, password,
+    profile: currentProfile,
+    sectors,
+    account: +document.getElementById('account').value,
+    top: +document.getElementById('top').value,
+    min_mv: +document.getElementById('min_mv').value,
+    max_mv: +document.getElementById('max_mv').value,
+    max_pe: +document.getElementById('max_pe').value,
+    workers: +document.getElementById('workers').value,
+    risk_per_trade: +document.getElementById('risk_per_trade').value / 100,
+    fast: document.getElementById('fast').checked,
+  };
+
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = '\u7b5b\u9009\u4e2d...';
+  document.getElementById('log-box').innerHTML = '';
+  logOffset = 0;
+  switchTab('log');
+
+  try {
+    const r = await fetch(`${API}/api/screen`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || '\u542f\u52a8\u5931\u8d25');
+
+    currentTaskId = data.task_id;
+    addLog('info', `\u4efb\u52a1\u5df2\u63d0\u4ea4: ${currentTaskId.substring(0,8)}...`);
+
+    const dot = document.getElementById('status-dot');
+    const text = document.getElementById('status-text');
+    dot.className = 'dot running';
+    text.textContent = '\u7b5b\u9009\u4e2d';
+
+    startPolling();
+  } catch (e) {
+    addLog('error', '\u542f\u52a8\u5931\u8d25: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '\u5f00\u59cb\u7b5b\u9009';
+  }
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollTask, 3000);
+  pollTask();
+}
+
+async function pollTask() {
+  if (!currentTaskId) return;
+  try {
+    const r = await fetch(`${API}/api/task/${currentTaskId}?since=${logOffset}`);
+    if (r.status === 404) {
+      stopPolling();
+      addLog('error', '\u4efb\u52a1\u5df2\u5931\u6548\uff1a\u540e\u7aef\u670d\u52a1\u5df2\u91cd\u542f\uff0c\u8bf7\u91cd\u65b0\u5f00\u59cb\u7b5b\u9009');
+      currentTaskId = null;
+      logOffset = 0;
+      resetBtn();
+      setOnline();
+      loadTasks();
+      return;
+    }
+
+    const data = await r.json();
+    data.progress.forEach(p => addLog('info', `[${p.time}] ${p.msg}`));
+    logOffset = data.progress_total;
+
+    if (data.status === 'done') {
+      stopPolling();
+      addLog('done', `\u7b5b\u9009\u5b8c\u6210\uff0c\u5171 ${(data.results || []).length} \u53ea`);
+      renderResults(data.results || [], data.params);
+      switchTab('results');
+      resetBtn();
+      setOnline();
+      loadTasks();
+      refreshFiles();
+    } else if (data.status === 'error') {
+      stopPolling();
+      addLog('error', '\u7b5b\u9009\u51fa\u9519: ' + data.error);
+      resetBtn();
+      document.getElementById('status-dot').className = 'dot error';
+      document.getElementById('status-text').textContent = '\u7b5b\u9009\u51fa\u9519';
+    }
+  } catch (e) {
+    addLog('error', '\u8f6e\u8be2\u5931\u8d25: ' + e.message);
+  }
+}
+
+function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
+function resetBtn() {
+  const btn = document.getElementById('run-btn');
+  btn.disabled = false;
+  btn.textContent = '\u5f00\u59cb\u7b5b\u9009';
+}
+function setOnline() {
+  document.getElementById('status-dot').className = 'dot online';
+  document.getElementById('status-text').textContent = '\u0041\u0050\u0049\u5728\u7ebf';
+}
+
+function addLog(cls, msg) {
+  const box = document.getElementById('log-box');
+  const line = document.createElement('div');
+  line.className = 'log-line ' + cls;
+  line.innerHTML = msg.replace(/</g,'&lt;');
+  box.prepend(line);
+  // Limit
+  while (box.children.length > 300) box.removeChild(box.lastChild);
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function asNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmtFixed(value, digits = 1, fallback = '--') {
+  const n = asNumber(value);
+  return n === null ? fallback : n.toFixed(digits);
+}
+
+function renderReportSections(report) {
+  if (!report || !report.sections) return '';
+  return report.sections.map(section => `
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+      <div style="font-size:12px;color:var(--accent);margin-bottom:6px;">${escapeHtml(section.title)}</div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        ${(section.items || []).map(item => `<div style="font-size:12px;color:var(--text2);line-height:1.6;">${escapeHtml(item)}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// 鈹€鈹€ Render results 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+const PHASE_CLASS = {2:'phase-2',3:'phase-3',1:'phase-1',8:'phase-8',4:'phase-4'};
+
+function renderResults(results, params) {
+  const container = document.getElementById('results-container');
+  if (!results.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">馃攳</div>
+      <div>鏈壘鍒版弧瓒虫潯浠剁殑鏍囩殑</div>
+      <div style="font-size:10px;color:var(--text3)">寤鸿鏀惧甯傚€艰寖鍥存垨闄嶄綆璐㈠姟闂ㄦ</div>
+    </div>`;
+    return;
+  }
+
+  const acct = (params.account||1000000);
+  let html = `
+    <div class="results-header">
+      <div class="results-title">閫夎偂缁撴灉</div>
+      <div class="results-meta">
+        璐︽埛 ${(acct/10000).toFixed(0)}涓?路 鍏?${results.length} 鍙?路 ${new Date().toLocaleString('zh-CN')}
+      </div>
+    </div>
+    <div class="cards-grid">
+  `;
+
+  results.forEach((r, idx) => {
+    const phaseClass = PHASE_CLASS[r.vol_phase] || 'phase-0';
+    const composite = asNumber(r.composite);
+    const price = asNumber(r.price);
+    const pe = asNumber(r.pe_ttm);
+    const turnover = asNumber(r.turnover);
+    const floatMvYi = asNumber(r.float_mv_yi);
+    const posAmount = asNumber(r.position && r.position.amount);
+    const stopLoss = asNumber(r.position && r.position.stop_loss);
+    const posRatioValue = asNumber(r.position && r.position.position_ratio);
+    const compositeColor = composite >= 75 ? 'var(--green)'
+                         : composite >= 60 ? 'var(--accent)'
+                         : 'var(--text2)';
+    const posRatio = posRatioValue === null ? '--' : (posRatioValue * 100).toFixed(1);
+    const mvStr = floatMvYi === null
+      ? '--'
+      : floatMvYi >= 100
+        ? `${(floatMvYi/100).toFixed(1)}鐧句嚎`
+        : `${floatMvYi}浜縛;
+
+    html += `
+    <div class="card" style="animation-delay:${idx*0.05}s">
+      <div class="card-header">
+        <div class="card-rank">#${idx+1}</div>
+        <div>
+          <div class="card-code">${r.code}</div>
+        </div>
+        <div class="card-name">${escapeHtml(r.name || '--')}</div>
+        <div class="card-score" style="color:${compositeColor}">${fmtFixed(composite, 1)}<small>/100</small></div>
+      </div>
+      <div class="card-body">
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-label">???</div>
+            <div class="metric-value accent">${fmtFixed(price, 2)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">????</div>
+            <div class="metric-value">${mvStr}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">PE(TTM)</div>
+            <div class="metric-value">${pe !== null && pe > 0 ? pe.toFixed(1) : '--'}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">???</div>
+            <div class="metric-value ${turnover !== null && turnover >= 2 && turnover <= 8 ? 'positive' : ''}">${fmtFixed(turnover, 1)}</div>
+          </div>
+        </div>
+
+        <div class="score-rows">
+          ${scoreRow('???', r.scores.fundamental, 'fill-f')}
+          ${scoreRow('???', r.scores.volume, 'fill-v')}
+          ${scoreRow('???', r.scores.technical, 'fill-t')}
+          ${scoreRow('????', r.scores.institution, 'fill-i')}
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;border:1px solid rgba(220,180,90,0.18);background:rgba(220,180,90,0.06);border-radius:10px;">
+          <div style="font-size:11px;color:var(--accent);margin-bottom:4px;">?????</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.7;">${escapeHtml(r.reason_summary || '????????????')}</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="phase-badge ${phaseClass}">${r.vol_phase_label}</span>
+          ${r.bot_divergence ? '<span class="divergence-badge">? ???</span>' : ''}
+          ${r.above_ma60 ? '<span class="divergence-badge" style="color:var(--blue);border-color:rgba(91,138,240,0.3);background:rgba(91,138,240,0.07);">MA60??</span>' : ''}
+        </div>
+        <div class="position-info">
+          ?? <b>${r.position.shares ?? '--'}</b>? ? ?<b>${posAmount === null ? '--' : (posAmount/10000).toFixed(1)}</b>?<br>
+          ?? <b>${fmtFixed(stopLoss, 2)}</b> ? ?? <b>${posRatio}${posRatio === '--' ? '' : '%'}</b>
+        </div>
+        <details style="width:100%;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+          <summary style="cursor:pointer;color:var(--accent);font-size:12px;">??????</summary>
+          <div style="margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);">
+            <div style="font-size:13px;color:var(--text1);margin-bottom:6px;">${escapeHtml((r.detail_report && r.detail_report.headline) || `${r.code} ${r.name} ????`)}</div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.7;">${escapeHtml((r.detail_report && r.detail_report.summary) || '')}</div>
+            ${renderReportSections(r.detail_report)}
+          </div>
+        </details>
+      </div>
+    </div>`;
+  });
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function scoreRow(label, val, cls) {
+  return `
+  <div class="score-row">
+    <span>${label}</span>
+    <div class="bar"><div class="fill ${cls}" style="width:${Math.max(0,Math.min(100,val))}%"></div></div>
+    <span style="color:var(--text2)">${fmtFixed(val, 0)}</span>
+  </div>`;
+}
+
+// 鈹€鈹€ Task history 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+async function loadTasks() {
+  try {
+    const r = await fetch(`${API}/api/tasks`);
+    const data = await r.json();
+    const list = document.getElementById('task-list');
+    if (!data.tasks.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">馃搵</div><div>鏆傛棤鍘嗗彶浠诲姟</div></div>`;
+      return;
+    }
+    list.innerHTML = data.tasks.map(t => `
+      <div class="task-item" onclick="loadTask('${t.id}')">
+        <div class="task-status-dot ${t.status}"></div>
+        <div class="task-meta">
+          <div>${t.id.substring(0,8)}... 路 ${(t.params.sectors||['榛樿璧涢亾']).slice(0,3).join('/')}${(t.params.sectors||[]).length > 3 ? '...' : ''}</div>
+          <small>${new Date(t.created_at).toLocaleString('zh-CN')} 路 ${t.status === 'done' ? '瀹屾垚' : t.status === 'running' ? '杩涜涓? : t.status === 'error' ? '鍑洪敊' : '绛夊緟'}</small>
+        </div>
+        <div class="task-count">${t.result_count > 0 ? t.result_count+'鍙? : ''}</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    console.error('load tasks', e);
+  }
+}
+
+async function loadTask(id) {
+  try {
+    const r = await fetch(`${API}/api/task/${id}`);
+    const data = await r.json();
+    if (data.results) {
+      renderResults(data.results, data.params);
+      switchTab('results');
+    }
+  } catch(e) { console.error(e); }
+}
+
+// 鈹€鈹€ Output files 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+async function refreshFiles() {
+  try {
+    const r = await fetch(`${API}/api/output_files`);
+    const data = await r.json();
+    const list = document.getElementById('file-list');
+    if (!data.files.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">馃搧</div><div>鏆傛棤杈撳嚭鏂囦欢</div></div>`;
+      return;
+    }
+    list.innerHTML = data.files.map(f => `
+      <div class="file-item">
+        <div>
+          <div>${f.name}</div>
+          <div style="font-size:10px;color:var(--text3)">${(f.size/1024).toFixed(1)} KB 路 ${new Date(f.mtime).toLocaleString('zh-CN')}</div>
+        </div>
+        <a href="${API}/api/output_files/${encodeURIComponent(f.name)}" download="${f.name}">涓嬭浇</a>
+      </div>
+    `).join('');
+  } catch(e) {
+    console.error('refresh files', e);
+  }
+}
+</script>
+</body>
+</html>
+
+
